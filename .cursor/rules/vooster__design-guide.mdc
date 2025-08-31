@@ -1,0 +1,150 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+# Workeasy Design Guide
+
+## 1. Overall Mood (전체적인 무드)
+
+Workeasy는 바쁜 매장 환경에서 근무하는 알바생과 매니저들에게 친근하고 접근하기 쉬운 경험을 제공하는 것을 목표로 합니다. 전체적인 디자인 무드는 **활기차고 트렌디한 느낌**으로, 복잡한 스케줄 관리를 재미있고 직관적인 경험으로 바꾸어 줍니다.
+
+젊은 알바생들에게 친숙한 소셜 미디어와 메신저 앱의 감성을 차용하되, 업무용 도구로서의 신뢰성과 효율성을 잃지 않는 균형잡힌 접근을 취합니다. 밝고 에너지 넘치는 색상과 부드러운 인터랙션을 통해 '일정 관리가 즐거운 일'이라는 인식을 심어줍니다.
+
+## 2. Reference Service (참조 서비스)
+
+- **Name**: Slack + Trello 하이브리드
+- **Description**: 팀 커뮤니케이션의 직관성과 시각적 보드 관리의 편의성을 결합
+- **Design Mood**: 전문적이면서도 친근한, 컬러풀하면서도 정돈된
+- **Primary Color**: #FF6B2C (활기찬 오렌지)
+- **Secondary Color**: #15C5B3 (신선한 틸)
+
+## 3. Color & Gradient (색상 & 그라데이션)
+
+- **Primary Color**: #FF6B2C (Vibrant Orange)
+- **Secondary Color**: #15C5B3 (Bright Teal)
+- **Accent Color**: #C8E651 (Lime Green)
+- **Neutral Dark**: #1E293B (Navy)
+- **Background**: #FDFDFD (Off-white)
+- **Success**: #10B981
+- **Warning**: #F59E0B
+- **Error**: #EF4444
+
+**Mood**: 따뜻하고 활기찬 느낌, 높은 채도로 젊은 사용자들에게 어필
+
+**Color Usage**:
+1. **Primary Orange**: CTA 버튼, 중요 알림, 브랜딩 요소
+2. **Secondary Teal**: 네비게이션, 보조 액션, 링크
+3. **Accent Lime**: 성공 상태, 승인 완료, 하이라이트
+4. **Navy**: 텍스트, 아이콘, 구조적 요소
+5. **Background**: 전체 배경, 카드 배경
+
+## 4. Typography & Font (타이포그래피 & 폰트)
+
+- **Primary Font**: Pretendard (한글), Inter (영문)
+- **Heading 1**: Pretendard Bold, 24px, -0.5px letter-spacing
+- **Heading 2**: Pretendard SemiBold, 20px, -0.3px letter-spacing
+- **Heading 3**: Pretendard Medium, 18px, -0.2px letter-spacing
+- **Body Large**: Pretendard Regular, 16px, -0.1px letter-spacing
+- **Body**: Pretendard Regular, 14px, 0px letter-spacing
+- **Caption**: Pretendard Medium, 12px, 0.1px letter-spacing
+
+**Line Height**: 1.5배수 적용으로 가독성 확보
+**Paragraph Spacing**: 16px 기본, 24px 섹션 간
+
+## 5. Layout & Structure (레이아웃 & 구조)
+
+**Grid System**: 
+- 모바일: 16px 좌우 마진, 12px 컬럼 간격
+- 태블릿/데스크톱: 24px 좌우 마진, 16px 컬럼 간격
+
+**Navigation Structure**:
+- **Top Navigation Bar**: 컨텍스트 전환을 위한 탭 구조
+- **Bottom Navigation**: 주요 기능 접근 (스케줄, 채팅, 프로필)
+- **Floating Action Button**: 빠른 교대 요청 버튼
+
+**Layout Principles**:
+- 모바일 우선 설계
+- 한 손으로 조작 가능한 터치 영역 (44px 최소)
+- 스크롤 최소화를 위한 접이식 섹션 활용
+
+## 6. Visual Style (비주얼 스타일)
+
+**Icon Style**: 
+- 라인 아이콘 기반, 2px 스트로크
+- 둥근 모서리로 친근한 느낌
+- 상태에 따른 컬러 변화 (비활성: #94A3B8, 활성: Primary Color)
+
+**Illustration**:
+- 플랫 디자인 스타일
+- 캐릭터 기반 온보딩 일러스트
+- 빈 상태(Empty State) 시 친근한 일러스트 활용
+
+**Image Treatment**:
+- 8px 둥근 모서리
+- 그림자 효과: 0 2px 8px rgba(0,0,0,0.1)
+- 프로필 이미지는 원형 처리
+
+## 7. UX Guide (UX 가이드)
+
+**Target User Strategy**: 초보자와 전문가 모두 수용
+
+**초보자 대응**:
+- 온보딩 튜토리얼 제공
+- 툴팁과 가이드 메시지
+- 단계별 안내 플로우
+- 실수 방지를 위한 확인 다이얼로그
+
+**전문가 대응**:
+- 키보드 단축키 지원
+- 빠른 액션을 위한 제스처 (길게 누르기, 스와이프)
+- 배치 처리 기능
+- 고급 필터링 옵션
+
+**Core UX Principles**:
+1. **즉시성**: 30분 내 교대 요청 처리
+2. **투명성**: 모든 상태 변화를 실시간 알림
+3. **접근성**: 직관적인 아이콘과 명확한 라벨링
+4. **효율성**: 최소 탭으로 핵심 기능 접근
+
+## 8. UI Component Guide (UI 컴포넌트 가이드)
+
+**Button Components**:
+- **Primary Button**: #FF6B2C 배경, 흰색 텍스트, 8px 둥근 모서리, 48px 높이
+- **Secondary Button**: 투명 배경, #FF6B2C 테두리, #FF6B2C 텍스트
+- **Ghost Button**: 투명 배경, #1E293B 텍스트
+
+**Input Fields**:
+- 16px 패딩, #F1F5F9 배경색
+- 8px 둥근 모서리
+- 포커스 시 #15C5B3 테두리
+- 플레이스홀더: #64748B
+
+**Cards**:
+- 흰색 배경, 8px 둥근 모서리
+- 그림자: 0 1px 3px rgba(0,0,0,0.1)
+- 16px 내부 패딩
+- 호버 시 그림자 강화
+
+**Navigation Bar**:
+- 64px 높이
+- 반투명 배경 (backdrop-blur 효과)
+- 활성 탭: #FF6B2C, 비활성 탭: #64748B
+
+**Status Indicators**:
+- **승인 대기**: #F59E0B (노란색 점)
+- **승인 완료**: #C8E651 (라임 체크)
+- **거절**: #EF4444 (빨간색 X)
+- **공백 경고**: #EF4444 배경, 흰색 텍스트
+
+**Chat Components**:
+- 내 메시지: #FF6B2C 배경, 우측 정렬
+- 상대 메시지: #F1F5F9 배경, 좌측 정렬
+- 시스템 메시지: #15C5B3 배경, 중앙 정렬
+- 읽음 표시: #10B981 체크 아이콘
+
+**Calendar Components**:
+- 근무일: #FF6B2C 배경
+- 휴무일: #F1F5F9 배경
+- 교대 요청일: #F59E0B 점선 테두리
+- 오늘: #15C5B3 테두리 강조

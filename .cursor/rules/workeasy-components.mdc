@@ -1,0 +1,431 @@
+# Workeasy Component Implementation Guide
+
+## 📅 Calendar Components
+
+### CalendarMonthly (메인 캘린더)
+```tsx
+// 필수 구조
+export function CalendarMonthly() {
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  
+  // 역할별 데이터 조회
+  const role = profile?.role || 'staff';
+  const storeId = profile?.store_id;
+  const userId = user?.id;
+  
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <CalendarHeader />
+      <WeekdayHeader />
+      <div className="grid grid-cols-7 bg-white" role="grid">
+        {/* DayCell components */}
+      </div>
+      <ShiftDetailModal />
+    </div>
+  );
+}
+```
+
+### DayCell (날짜 셀)
+```tsx
+// 필수 props
+interface DayCellProps {
+  date: Date;
+  status: DayStatus;
+  isToday: boolean;
+  isCurrentMonth: boolean;
+  onPress: () => void;
+  onLongPress: () => void;
+}
+
+// 상태별 스타일링
+const cellClass = getCellClass(status.kind, isToday);
+const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+
+// 접근성 필수
+<div
+  role="gridcell"
+  aria-selected={isToday}
+  aria-label={`${format(date, 'yyyy년 M월 d일', { locale: ko })} ${getStatusLabel()}`}
+  tabIndex={0}
+  onKeyDown={(e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onPress();
+    }
+  }}
+>
+```
+
+### CalendarHeader (캘린더 헤더)
+```tsx
+// 필수 기능
+- 월/년 표시 (한국어 형식)
+- 이전/다음 달 네비게이션
+- 오늘 버튼
+- 접근성 라벨
+
+// 구현 예시
+<Button
+  variant="outline"
+  size="sm"
+  onClick={onPrevMonth}
+  aria-label="이전 달"
+>
+  <ChevronLeft className="w-4 h-4" />
+</Button>
+```
+
+## 📝 Form Components
+
+### Input Fields
+```tsx
+// 기본 스타일
+<Input 
+  className="bg-[#F1F5F9] border-gray-300 focus:border-[#15C5B3] focus:ring-[#15C5B3] rounded-lg px-4 py-3"
+  placeholder="입력해주세요"
+/>
+
+// 에러 상태
+<Input 
+  className="bg-[#F1F5F9] border-red-300 focus:border-red-500 focus:ring-red-500"
+  aria-invalid="true"
+  aria-describedby="error-message"
+/>
+```
+
+### Buttons
+```tsx
+// Primary Button (CTA)
+<Button className="bg-[#FF6B2C] hover:bg-[#e35f27] text-white rounded-full px-6 py-3 transition-colors duration-200">
+  확인
+</Button>
+
+// Secondary Button
+<Button variant="outline" className="border-[#FF6B2C] text-[#FF6B2C] hover:bg-[#FF6B2C] hover:text-white">
+  취소
+</Button>
+
+// Loading State
+<Button disabled className="bg-[#FF6B2C] opacity-50">
+  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+  처리 중...
+</Button>
+```
+
+### Form Validation
+```tsx
+// Zod 스키마 예시
+const formSchema = z.object({
+  name: z.string().min(2, '이름은 2자 이상이어야 합니다'),
+  email: z.string().email('올바른 이메일을 입력해주세요'),
+  phone: z.string().min(10, '올바른 전화번호를 입력해주세요'),
+});
+
+// 에러 메시지 표시
+{errors.name && (
+  <p className="text-red-600 text-sm mt-1">{errors.name.message}</p>
+)}
+```
+
+## 🧭 Navigation Components
+
+### Top Navigation
+```tsx
+// 헤더 구조
+<header className="sticky top-0 z-50 bg-white border-b border-gray-200">
+  <div className="flex items-center justify-between px-4 py-3">
+    <div className="flex items-center gap-2">
+      <Icon className="w-6 h-6 text-[#FF6B2C]" />
+      <h1 className="text-lg font-semibold text-[#1E293B]">Workeasy</h1>
+    </div>
+    <UserMenu />
+  </div>
+</header>
+```
+
+### Bottom Navigation
+```tsx
+// 모바일 하단 네비게이션
+<nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200">
+  <div className="flex justify-around py-2">
+    <NavItem icon={Calendar} label="스케줄" href="/schedule/calendar" />
+    <NavItem icon={MessageSquare} label="채팅" href="/chat" />
+    <NavItem icon={User} label="프로필" href="/profile" />
+  </div>
+</nav>
+```
+
+### Floating Action Button
+```tsx
+// FAB 구현
+<button
+  className="fixed bottom-20 right-4 w-14 h-14 bg-[#FF6B2C] text-white rounded-full shadow-lg hover:bg-[#e35f27] transition-colors duration-200 flex items-center justify-center"
+  onClick={onPress}
+  aria-label="교대 요청"
+>
+  <Plus className="w-6 h-6" />
+</button>
+```
+
+## 📊 Data Display Components
+
+### Cards
+```tsx
+// 기본 카드
+<Card className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+  <CardHeader className="pb-3">
+    <CardTitle className="text-lg font-semibold text-[#1E293B]">
+      카드 제목
+    </CardTitle>
+    <CardDescription className="text-gray-600">
+      카드 설명
+    </CardDescription>
+  </CardHeader>
+  <CardContent>
+    {/* 내용 */}
+  </CardContent>
+</Card>
+
+// 통계 카드
+<Card className="bg-gradient-to-br from-[#FF6B2C] to-[#e35f27] text-white p-4">
+  <div className="flex items-center justify-between">
+    <div>
+      <p className="text-sm opacity-90">오늘 근무</p>
+      <p className="text-2xl font-bold">3명</p>
+    </div>
+    <Users className="w-8 h-8 opacity-80" />
+  </div>
+</Card>
+```
+
+### Lists
+```tsx
+// 기본 리스트
+<div className="space-y-2">
+  {items.map((item) => (
+    <div
+      key={item.id}
+      className="flex items-center justify-between p-3 bg-white rounded-lg border border-gray-200 hover:shadow-sm transition-shadow duration-200"
+    >
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 bg-[#F1F5F9] rounded-full flex items-center justify-center">
+          <Icon className="w-5 h-5 text-[#FF6B2C]" />
+        </div>
+        <div>
+          <p className="font-medium text-[#1E293B]">{item.title}</p>
+          <p className="text-sm text-gray-600">{item.description}</p>
+        </div>
+      </div>
+      <ChevronRight className="w-4 h-4 text-gray-400" />
+    </div>
+  ))}
+</div>
+```
+
+### Badges
+```tsx
+// 상태 배지
+<Badge className="bg-[#FF6B2C] text-white">근무</Badge>
+<Badge className="bg-[#F59E0B] text-white">교대요청</Badge>
+<Badge className="bg-[#10B981] text-white">교대승인</Badge>
+<Badge variant="outline" className="border-gray-300 text-gray-700">대기중</Badge>
+
+// 숫자 배지
+<Badge className="bg-red-500 text-white text-xs px-1.5 py-0.5">
+  {count}
+</Badge>
+```
+
+## 🔔 Feedback Components
+
+### Loading States
+```tsx
+// 전체 페이지 로딩
+<div className="flex items-center justify-center h-64">
+  <div className="text-center">
+    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#FF6B2C] mx-auto mb-4" />
+    <p className="text-muted-foreground">불러오는 중...</p>
+  </div>
+</div>
+
+// 버튼 로딩
+<Button disabled>
+  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+  처리 중...
+</Button>
+```
+
+### Error States
+```tsx
+// 에러 메시지
+<div className="text-center py-8">
+  <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
+    <AlertTriangle className="w-8 h-8 text-red-500" />
+  </div>
+  <p className="text-red-600 mb-4">오류가 발생했습니다.</p>
+  <Button onClick={onRetry} className="bg-[#FF6B2C] hover:bg-[#e35f27]">
+    다시 시도
+  </Button>
+</div>
+```
+
+### Empty States
+```tsx
+// 빈 상태
+<div className="text-center py-8">
+  <div className="w-16 h-16 bg-[#F1F5F9] rounded-full flex items-center justify-center mx-auto mb-4">
+    <Calendar className="w-8 h-8 text-gray-400" />
+  </div>
+  <p className="text-gray-600">표시할 내용이 없습니다.</p>
+</div>
+```
+
+## 🎨 Modal & Dialog Components
+
+### Basic Modal
+```tsx
+<Dialog open={isOpen} onOpenChange={onClose}>
+  <DialogContent className="sm:max-w-md">
+    <DialogHeader>
+      <DialogTitle className="flex items-center gap-2">
+        <Icon className="w-5 h-5 text-[#FF6B2C]" />
+        모달 제목
+      </DialogTitle>
+    </DialogHeader>
+    <div className="space-y-4">
+      {/* 내용 */}
+    </div>
+    <div className="flex justify-end gap-2 pt-4 border-t">
+      <Button variant="outline" onClick={onClose}>취소</Button>
+      <Button onClick={onConfirm}>확인</Button>
+    </div>
+  </DialogContent>
+</Dialog>
+```
+
+### Confirmation Dialog
+```tsx
+<AlertDialog open={isOpen} onOpenChange={setIsOpen}>
+  <AlertDialogContent>
+    <AlertDialogHeader>
+      <AlertDialogTitle>정말 삭제하시겠습니까?</AlertDialogTitle>
+      <AlertDialogDescription>
+        이 작업은 되돌릴 수 없습니다.
+      </AlertDialogDescription>
+    </AlertDialogHeader>
+    <AlertDialogFooter>
+      <AlertDialogCancel>취소</AlertDialogCancel>
+      <AlertDialogAction onClick={onConfirm} className="bg-red-600 hover:bg-red-700">
+        삭제
+      </AlertDialogAction>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>
+```
+
+## 📱 PWA Specific Components
+
+### Install Prompt
+```tsx
+// PWA 설치 안내
+{showInstallPrompt && (
+  <div className="fixed bottom-0 left-0 right-0 bg-[#FF6B2C] text-white p-4">
+    <div className="flex items-center justify-between">
+      <div>
+        <p className="font-medium">홈 화면에 추가</p>
+        <p className="text-sm opacity-90">더 빠른 접근을 위해 앱을 설치하세요</p>
+      </div>
+      <div className="flex gap-2">
+        <Button variant="outline" size="sm" onClick={onDismiss}>
+          나중에
+        </Button>
+        <Button size="sm" onClick={onInstall}>
+          설치
+        </Button>
+      </div>
+    </div>
+  </div>
+)}
+```
+
+### Offline Indicator
+```tsx
+// 오프라인 상태 표시
+{!isOnline && (
+  <div className="fixed top-0 left-0 right-0 bg-yellow-500 text-white p-2 text-center text-sm">
+    오프라인 모드입니다. 인터넷 연결을 확인해주세요.
+  </div>
+)}
+```
+
+## 🔧 Utility Components
+
+### Toast Notifications
+```tsx
+// 성공 토스트
+toast({
+  title: "성공",
+  description: "작업이 완료되었습니다.",
+  className: "bg-green-50 border-green-200 text-green-800",
+});
+
+// 에러 토스트
+toast({
+  title: "오류",
+  description: "작업 중 오류가 발생했습니다.",
+  variant: "destructive",
+});
+```
+
+### Tooltips
+```tsx
+<TooltipProvider>
+  <Tooltip>
+    <TooltipTrigger asChild>
+      <Button variant="ghost" size="sm">
+        <HelpCircle className="w-4 h-4" />
+      </Button>
+    </TooltipTrigger>
+    <TooltipContent>
+      <p>도움말 내용</p>
+    </TooltipContent>
+  </Tooltip>
+</TooltipProvider>
+```
+
+## 📋 Component Checklist
+
+새로운 컴포넌트를 만들 때 확인할 사항:
+
+### 필수 구현
+- [ ] Workeasy 색상 팔레트 사용
+- [ ] 모바일 우선 반응형 디자인
+- [ ] 44px+ 터치 타겟
+- [ ] ARIA 라벨 및 역할
+- [ ] 키보드 네비게이션 지원
+- [ ] 로딩/에러/빈 상태 처리
+- [ ] TypeScript 타입 정의
+
+### 접근성
+- [ ] 색상 대비 충족 (4.5:1)
+- [ ] 포커스 표시
+- [ ] 스크린리더 지원
+- [ ] 키보드 조작 가능
+
+### 성능
+- [ ] React.memo 사용 (필요시)
+- [ ] 불필요한 리렌더링 방지
+- [ ] 이미지 최적화
+- [ ] 코드 스플리팅
+
+### 테스트
+- [ ] 단위 테스트 작성
+- [ ] 접근성 테스트
+- [ ] 모바일 테스트
+- [ ] 크로스 브라우저 테스트
+description:
+globs:
+alwaysApply: true
+---

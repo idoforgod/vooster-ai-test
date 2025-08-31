@@ -1,0 +1,118 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+Excellent. As a senior technical architect, my focus is on clarity, speed, and eliminating anything that doesn't directly contribute to shipping the MVP. The original TRD is solid but contains boilerplate and premature optimizations that can be stripped away.
+
+Here is the revised, lean, and focused Technical Specification.
+
+---
+
+# **Workeasy MVP: Technical Specification**
+
+This document outlines the technical plan to build the Workeasy MVP, focusing on speed and core functionality. It is a guide for implementation, not an exhaustive rulebook.
+
+### **1. Core Objective & Architecture**
+
+*   **Goal:** Quickly launch a mobile-first PWA for shift scheduling using a modern, serverless stack.
+*   **Architecture:** A **Next.js PWA** client directly communicating with a **Supabase** backend (BaaS).
+*   **Core Challenge:** Deliver a reliable, real-time experience for schedule changes and chat.
+
+### **2. Technology Stack (The Choices are Made)**
+
+| Category       | Technology         | Rationale                               |
+| :------------- | :----------------- | :-------------------------------------- |
+| **Frontend**   | Next.js 15 (App Router) | PWA support, performance, developer experience. |
+| **UI**         | TailwindCSS + shadcn-ui | Speed. Fast, consistent component building. |
+| **Data Fetching**| TanStack Query (React Query) | Handles server state, caching, and mutations effectively. |
+| **Backend**    | **Supabase** (SaaS)    | **Crucial for MVP speed.** Auth, Postgres DB, Storage, and Realtime APIs out of the box. |
+| **Notifications**| Web Push API       | Standard for sending push notifications to a PWA. |
+
+### **3. System & Data Flow**
+
+The architecture is simple: the client speaks directly to Supabase.
+
+```mermaid
+graph TD
+    subgraph Client
+        A[Next.js PWA]
+    end
+
+    subgraph Backend
+        B[Supabase]
+    end
+
+    subgraph External
+        C[Web Push Gateway]
+        D[OAuth Providers]
+    end
+
+    A -- HTTPS/WSS --> B
+    A -- Push Subscription --> C
+    B -- Triggers --> C
+    B -- OAuth --> D
+```
+
+*   **Normal Operations:** The PWA uses the Supabase JS SDK for all CRUD operations (schedules, chat, etc.).
+*   **Real-time Sync:** The PWA subscribes to Supabase's Realtime channels for instant updates on schedule changes and new chat messages.
+*   **Notifications:** Backend database changes (e.g., a shift request is `approved`) will trigger a serverless function that sends a payload to the Web Push service.
+
+### **4. Database Schema (Core Models)**
+
+This is the foundation. We will use Supabase's Postgres. Row Level Security (RLS) is mandatory for all tables.
+
+*   `stores`
+    *   `id`, `name`, `owner_id`
+*   `profiles` (extends `auth.users`)
+    *   `id` (FK to `auth.users`), `full_name`, `store_id` (FK), `role` (ENUM: `manager`, `staff`, `hq`)
+*   `shifts`
+    *   `id`, `store_id`, `user_id`, `start_time`, `end_time`
+*   `shift_requests`
+    *   `id`, `original_shift_id`, `requester_id`, `covering_user_id` (optional), `status` (ENUM: `pending`, `approved`, `rejected`), `reason`
+*   `chat_channels`
+    *   `id`, `store_id`, `name` (`#general`, `#announcements`, or DM identifier)
+*   `chat_messages`
+    *   `id`, `channel_id`, `sender_id`, `content`, `is_system_message` (boolean)
+*   `training_materials`
+    *   `id`, `store_id`, `title`, `file_url` (from Supabase Storage)
+
+### **5. Implementation Priorities (The Checklist)**
+
+This is the build order. We focus on delivering value defined in the PRD.
+
+1.  **Auth & Roles (Supabase Auth + RLS):**
+    *   Implement social login (Google/Kakao).
+    *   Set up RLS policies:
+        *   Staff can only see their own store's data.
+        *   Managers can edit schedules for their store.
+        *   HQ can view all schedules (read-only for MVP).
+
+2.  **Schedule Management (CRUD & Realtime View):**
+    *   Build the calendar UI.
+    *   Implement manager-only drag-and-drop for creating/updating `shifts`.
+    *   All changes must update in real-time for anyone viewing the schedule using Supabase Realtime subscriptions.
+
+3.  **Shift Change Workflow (The Core Loop):**
+    *   Staff creates a `shift_request`.
+    *   Manager receives a **Web Push notification**.
+    *   Manager approves/rejects the request.
+    *   On approval, a database trigger/function updates the original `shift` and notifies all relevant parties via push and a system chat message.
+
+4.  **Chat & PWA Shell:**
+    *   Implement basic chat channels and messaging.
+    *   Integrate system messages for shift approvals/rejections.
+    *   Set up the PWA manifest, service worker, and "Add to Home Screen" functionality.
+
+### **6. Non-Goals (What We Will NOT Build for MVP)**
+
+To maintain focus, we will explicitly ignore the following:
+
+*   **No complex client-side state manager:** React Context and TanStack Query are sufficient.
+*   **No advanced reporting or analytics:** Beyond what Vercel/Supabase provide.
+*   **No granular, multi-store permission sets:** The `manager`, `staff`, `hq` roles are enough.
+*   **No automated tests:** We will rely on manual QA for core user flows to ship faster.
+*   **No i18n / multi-language support.**
+*   **No pixel-perfect UI:** Use `shadcn-ui` as-is. Good enough is the goal.
+
+This specification is intentionally lean. The primary risk for the MVP is not technical complexity but a failure to ship quickly. We will prioritize working software over comprehensive documentation. Any ambiguities will be resolved directly within the development team.
