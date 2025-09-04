@@ -8,6 +8,13 @@ import { useProfile } from '@/features/auth/hooks/useProfile';
 import { Calendar, Clock, Users, MessageSquare, Plus, AlertTriangle, CheckCircle, CreditCard } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { HeroSection } from '@/components/landing/HeroSection';
+import { FeaturesSection } from '@/components/landing/FeaturesSection';
+import { PainPointsSection } from '@/components/landing/PainPointsSection';
+import { HowItWorksSection } from '@/components/landing/HowItWorksSection';
+import { TestimonialsSection } from '@/components/landing/TestimonialsSection';
+import { FAQSection } from '@/components/landing/FAQSection';
+import { Footer } from '@/components/landing/Footer';
 
 export default function Home() {
   const { user } = useAuth();
@@ -18,35 +25,20 @@ export default function Home() {
   // 비로그인 사용자를 위한 랜딩 페이지
   if (!user) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <div className="p-5 md:p-8">
-          {forbidden && (
-            <div className="mt-3 rounded-md border border-red-300 bg-red-50 text-red-700 px-3 py-2 text-sm">
-              접근 권한이 없습니다.
-            </div>
-          )}
-        </div>
-        <main className="flex-1 flex flex-col items-center justify-center p-6">
-          <h1 className="text-4xl md:text-5xl font-semibold tracking-tighter text-center">
-            일정 관리, 교대 요청, 채팅까지 한 번에
-          </h1>
-          <p className="text-base md:text-lg text-muted-foreground mt-3 text-center max-w-xl">
-            Workeasy로 매장 운영을 더 빠르고 쉽게. 모바일 우선 PWA로 즉시 시작하세요.
-          </p>
-          <div className="mt-6 flex items-center gap-3">
-            <Button asChild className="bg-[#FF6B2C] hover:bg-[#e35f27] rounded-full px-6">
-              <Link href="/auth/signup">시작하기</Link>
-            </Button>
-            <Button
-              asChild
-              variant="secondary"
-              className="rounded-full px-6 border border-[#15C5B3] text-[#15C5B3]"
-            >
-              <Link href="/auth/login">로그인</Link>
-            </Button>
+      <main>
+        {forbidden && (
+          <div className="fixed top-4 left-4 right-4 z-50 rounded-md border border-red-300 bg-red-50 text-red-700 px-3 py-2 text-sm">
+            접근 권한이 없습니다.
           </div>
-        </main>
-      </div>
+        )}
+        <HeroSection />
+        <FeaturesSection />
+        <PainPointsSection />
+        <HowItWorksSection />
+        <TestimonialsSection />
+        <FAQSection />
+        <Footer />
+      </main>
     );
   }
 
